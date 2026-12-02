@@ -1,0 +1,74 @@
+{
+  "name": "lablint",
+  "version": "0.1.0",
+  "description": "Local-first linter for empirical papers & research datasets — pure TypeScript deterministic engines for AI Agents (Skill + MCP + CLI) & zero-upload Browser Workbench.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Henry Z <https://github.com/byhenryz>",
+  "homepage": "https://byhenryz.github.io/lablint/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/byhenryz/lablint.git"
+  },
+  "keywords": [
+    "research",
+    "statcheck",
+    "spss",
+    "k-anonymity",
+    "controlled-rounding",
+    "mcp",
+    "agent-skill",
+    "claude-code",
+    "local-first",
+    "typescript",
+    "academic",
+    "reproducibility"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "lablint": "./dist/cli/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./engines": {
+      "types": "./dist/engines/index.d.ts",
+      "import": "./dist/engines/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "README_CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepare": "npm run build:ts",
+    "build:ts": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "build:web": "vite build",
+    "build": "npm run build:ts && npm run build:web",
+    "dev:web": "vite --port 4173",
+    "test": "npm run build:ts && node --test --experimental-strip-types tests/*.test.ts",
+    "test:quick": "node --test --experimental-strip-types tests/*.test.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "mcp": "node dist/cli/index.js mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "fflate": "^0.8.2",
+    "pdfjs-dist": "^5.2.133",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

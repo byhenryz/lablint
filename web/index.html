@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LabLint — Local-First Research Rigor &amp; Privacy Workbench</title>
+    <meta
+      name="description"
+      content="Verify paper p-values, inspect SPSS .sav/.zsav files, anonymize clinical datasets (k-anonymity), and balance 2D statistical tables 100% locally in your browser. Pure TypeScript, zero uploads."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2" />
+              <path d="M8 14.5L12 18.5L20 9.5" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              LabLint <span class="brand-version">v0.1</span>
+            </div>
+            <div class="brand-sub" data-i18n="tagline">
+              Local-First Linter for Empirical Papers &amp; Datasets
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="local-pill" id="local-pill" title="All deterministic engines run directly in your browser. Zero bytes are uploaded.">
+            <span class="pulse-dot"></span>
+            <span data-i18n="localBadge">100% Local · 0 Uploads</span>
+          </div>
+          <button id="btn-skill-modal" class="btn btn-accent-outline" type="button" data-i18n="installSkillBtn">
+            AI Skill / MCP
+          </button>
+          <button id="btn-lang" class="btn btn-ghost" type="button" aria-label="Toggle language">
+            中文
+          </button>
+          <button id="btn-theme" class="btn btn-ghost" type="button" aria-label="Toggle color theme">
+            ☀
+          </button>
+          <a
+            class="btn btn-ghost"
+            href="https://github.com/byhenryz/lablint"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <h1 data-i18n="heroTitle">
+          Zero-hallucination verification for papers, SPSS files &amp; sensitive datasets.
+        </h1>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Pure TypeScript deterministic engines running 100% locally in your browser, CLI, and Claude Code / Codex / Cursor AI workflows.
+        </p>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="LabLint Modules">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="stats" type="button">
+          <span class="tab-code">01</span>
+          <span class="tab-text">
+            <strong data-i18n="tabStats">Paper Stat Audit</strong>
+            <small>statcheck · PDF/DOCX/LaTeX</small>
+          </span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="spss" type="button">
+          <span class="tab-code">02</span>
+          <span class="tab-text">
+            <strong data-i18n="tabSpss">SPSS Local Reader</strong>
+            <small>spss · .sav / .zsav</small>
+          </span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="privacy" type="button">
+          <span class="tab-code">03</span>
+          <span class="tab-text">
+            <strong data-i18n="tabPrivacy">Privacy Anonymizer</strong>
+            <small>kanon · k / l / t Mondrian</small>
+          </span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="round" type="button">
+          <span class="tab-code">04</span>
+          <span class="tab-text">
+            <strong data-i18n="tabRound">Table Rounding</strong>
+            <small>tabround · L1 Optimal + LaTeX</small>
+          </span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: STATCHECK -->
+      <section id="panel-stats" class="panel active" role="tabpanel">
+        <div class="panel-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="statsInputTitle">Manuscript or Statistical Table</h2>
+                <p class="muted" data-i18n="statsInputHint">
+                  Paste APA prose / LaTeX math, or drop a .pdf, .docx, .tex, .md, .txt, or .csv file.
+                </p>
+              </div>
+              <button id="btn-stats-sample" class="btn btn-secondary" type="button" data-i18n="loadSample">
+                Load Sample
+              </button>
+            </div>
+
+            <label class="dropzone" id="drop-stats">
+              <input id="file-stats" type="file" accept=".pdf,.docx,.tex,.md,.txt,.csv,.tsv" hidden />
+              <span data-i18n="dropStatsLabel">Drop .pdf / .docx / .tex / .csv here or click to browse (runs locally)</span>
+            </label>
+
+            <textarea
+              id="input-stats"
+              class="code-input"
+              rows="9"
+              spellcheck="false"
+              placeholder="e.g. Participants improved significantly, t(28) = 2.20, p = .40."
+            ></textarea>
+
+            <div class="controls-row">
+              <label class="field-inline">
+                <span>α</span>
+                <input id="stats-alpha" type="number" step="0.01" min="0.001" max="0.5" value="0.05" />
+              </label>
+              <label class="checkbox-inline">
+                <input id="stats-onetailed" type="checkbox" />
+                <span data-i18n="oneTailed">One-tailed</span>
+              </label>
+              <label class="checkbox-inline">
+                <input id="stats-csvmode" type="checkbox" />
+                <span data-i18n="csvTableMode">CSV / Excel Table Mode</span>
+              </label>
+              <button id="btn-stats-run" class="btn btn-primary" type="button" data-i18n="runAudit">
+                Audit p-Values
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="statsOutTitle">Deterministic Rounding-Interval Report</h2>
+                <span id="stats-timing" class="timing-pill">Ready</span>
+              </div>
+              <div class="btn-group">
+                <button id="btn-stats-copy-review" class="btn btn-accent-outline btn-sm" type="button" disabled data-i18n="copyReview">
+                  Review Note
+                </button>
+                <button id="btn-stats-copy-md" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="copyMd">
+                  Markdown
+                </button>
+                <button id="btn-stats-dl-html" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="exportHtml">
+                  HTML Report
+                </button>
+                <button id="btn-stats-dl-json" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="downloadJson">
+                  JSON
+                </button>
+              </div>
+            </div>
+
+            <div id="stats-kpis" class="kpi-strip"></div>
+            <div id="stats-filters" class="filter-bar" hidden></div>
+            <div id="stats-output" class="output-area">
+              <div class="empty-state" data-i18n="statsEmpty">
+                Click Load Sample or paste text to verify every reported statistic with exact [p_lo, p_hi] rounding bounds.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SPSS -->
+      <section id="panel-spss" class="panel" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="spssTitle">Zero-Upload SPSS (.sav / .zsav) Inspector</h2>
+              <p class="muted" data-i18n="spssHint">
+                Inspect variable dictionaries, value labels, descriptive stats, and missingness distributions without installing SPSS.
+              </p>
+            </div>
+            <div class="btn-group">
+              <button id="btn-spss-sample" class="btn btn-secondary" type="button" data-i18n="loadSampleSav">
+                Load Sample (.sav)
+              </button>
+              <button id="btn-spss-to-privacy" class="btn btn-accent-outline" type="button" disabled data-i18n="sendToPrivacy">
+                Send CSV → Anonymizer →
+              </button>
+              <button id="btn-spss-dl-html" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="exportHtml">
+                HTML Report
+              </button>
+              <button id="btn-spss-dl-csv" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="downloadCsv">
+                CSV
+              </button>
+              <button id="btn-spss-dl-codebook" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="downloadCodebook">
+                Codebook
+              </button>
+            </div>
+          </div>
+
+          <label class="dropzone" id="drop-spss">
+            <input id="file-spss" type="file" accept=".sav,.zsav" hidden />
+            <span data-i18n="dropSpssLabel">Drop an SPSS .sav or .zsav file here or click to browse (100% local binary parse)</span>
+          </label>
+
+          <div id="spss-meta" class="kpi-strip"></div>
+          <div id="spss-toolbar" class="search-row" hidden>
+            <input id="spss-search" type="search" class="search-input" placeholder="Search variables or labels..." />
+            <span id="spss-match-count" class="timing-pill"></span>
+          </div>
+          <div id="spss-output" class="output-area">
+            <div class="empty-state" data-i18n="spssEmpty">
+              Click Load Sample (.sav) or drop your own SPSS file to inspect variables, labels, descriptive stats, and missing codes locally.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KANON -->
+      <section id="panel-privacy" class="panel" role="tabpanel" hidden>
+        <div class="panel-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="privacyInputTitle">Dataset &amp; Auto-Inferred Privacy Schema</h2>
+                <p class="muted" data-i18n="privacyInputHint">
+                  Direct IDs are stripped automatically. Paste CSV / Excel TSV and adjust column roles below.
+                </p>
+              </div>
+              <button id="btn-privacy-sample" class="btn btn-secondary" type="button" data-i18n="loadSample">
+                Load Sample
+              </button>
+            </div>
+
+            <label class="dropzone" id="drop-privacy">
+              <input id="file-privacy" type="file" accept=".csv,.tsv,.txt" hidden />
+              <span data-i18n="dropCsvLabel">Drop a .csv / .tsv dataset here or click to browse</span>
+            </label>
+
+            <textarea
+              id="input-privacy"
+              class="code-input"
+              rows="7"
+              spellcheck="false"
+              placeholder="patient_id,age,zip,ward,diagnosis&#10;P001,24,10001,North,Insomnia..."
+            ></textarea>
+
+            <div id="privacy-schema-editor" class="schema-editor"></div>
+
+            <div class="controls-row">
+              <label class="field-inline">
+                <span>k</span>
+                <input id="privacy-k" type="number" min="2" max="100" value="3" />
+              </label>
+              <label class="field-inline">
+                <span data-i18n="distinctLLabel">distinct l</span>
+                <input id="privacy-l" type="number" min="0" max="50" value="2" placeholder="off" />
+              </label>
+              <label class="field-inline">
+                <span data-i18n="entropyLLabel">entropy l</span>
+                <input id="privacy-entropy-l" type="number" step="0.1" min="0" max="10" placeholder="off" />
+              </label>
+              <label class="field-inline">
+                <span data-i18n="tCloseLabel">t-close</span>
+                <input id="privacy-t" type="number" step="0.05" min="0" max="1" placeholder="off" />
+              </label>
+              <label class="field-inline">
+                <span data-i18n="maxSuppLabel">max supp</span>
+                <input id="privacy-max-supp" type="number" min="0" max="500" value="0" />
+              </label>
+              <label class="checkbox-inline">
+                <input id="privacy-relaxed" type="checkbox" />
+                <span data-i18n="relaxedMode">Relaxed</span>
+              </label>
+              <button id="btn-privacy-run" class="btn btn-primary" type="button" data-i18n="runAnonymize">
+                Audit &amp; Anonymize
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="privacyOutTitle">Before vs. After Compliance &amp; Certificate</h2>
+                <span id="privacy-timing" class="timing-pill">Ready</span>
+              </div>
+              <div class="btn-group">
+                <button id="btn-privacy-dl-schema" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="downloadSchema">
+                  schema.json
+                </button>
+                <button id="btn-privacy-dl-csv" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="downloadCsv">
+                  CSV
+                </button>
+                <button id="btn-privacy-dl-cert" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="downloadCert">
+                  Certificate
+                </button>
+                <button id="btn-privacy-dl-html" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="exportHtml">
+                  HTML Report
+                </button>
+              </div>
+            </div>
+
+            <div id="privacy-kpis" class="kpi-strip"></div>
+            <div id="privacy-view-switch" class="filter-bar" hidden></div>
+            <div id="privacy-output" class="output-area">
+              <div class="empty-state" data-i18n="privacyEmpty">
+                Click Load Sample to watch raw clinical records fail k=3/l=2, then become deterministically anonymized and verified in milliseconds.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TABROUND -->
+      <section id="panel-round" class="panel" role="tabpanel" hidden>
+        <div class="panel-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="roundInputTitle">2D Statistical Table (CSV / Excel / Markdown)</h2>
+                <p class="muted" data-i18n="roundInputHint">
+                  Paste directly from Excel, Word, SPSS, or Markdown tables to fix 99.99% / 100.01% rounding sums with exact L1-optimal flow.
+                </p>
+              </div>
+              <button id="btn-round-sample" class="btn btn-secondary" type="button" data-i18n="loadSample">
+                Load Sample
+              </button>
+            </div>
+
+            <textarea
+              id="input-round"
+              class="code-input"
+              rows="8"
+              spellcheck="false"
+              placeholder=",Control,CBT-I,Waitlist&#10;Mild,14.244,18.344,10.744..."
+            ></textarea>
+
+            <details class="advanced-box" id="round-advanced">
+              <summary data-i18n="roundAdvancedSummary">Advanced Constraints: Custom Row/Col Totals &amp; Locked Cells</summary>
+              <div class="advanced-grid">
+                <label class="field-stack">
+                  <span data-i18n="rowTotalsLabel">Custom Row Totals (comma-separated, optional)</span>
+                  <input id="round-row-totals" type="text" placeholder="e.g. 43.33, 36.83, 19.84" />
+                </label>
+                <label class="field-stack">
+                  <span data-i18n="colTotalsLabel">Custom Col Totals (comma-separated, optional)</span>
+                  <input id="round-col-totals" type="text" placeholder="e.g. 33.03, 40.73, 26.24" />
+                </label>
+              </div>
+              <div id="round-locks-bar" class="locks-bar"></div>
+            </details>
+
+            <div class="controls-row">
+              <label class="field-inline">
+                <span data-i18n="decimalsLabel">Decimals</span>
+                <input id="round-decimals" type="number" min="0" max="4" value="2" />
+              </label>
+              <label class="checkbox-inline">
+                <input id="round-preserve-zero" type="checkbox" checked />
+                <span data-i18n="preserveZero">Preserve Zero</span>
+              </label>
+              <button id="btn-round-run" class="btn btn-primary" type="button" data-i18n="runRound">
+                Balance Table
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="roundOutTitle">Verified Balanced Table &amp; LaTeX</h2>
+                <span id="round-timing" class="timing-pill">Ready</span>
+              </div>
+              <div class="btn-group">
+                <button id="btn-round-copy-latex" class="btn btn-accent-outline btn-sm" type="button" disabled data-i18n="copyLatex">
+                  Copy LaTeX
+                </button>
+                <button id="btn-round-copy-md" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="copyMd">
+                  Markdown
+                </button>
+                <button id="btn-round-dl-html" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="exportHtml">
+                  HTML Report
+                </button>
+                <button id="btn-round-dl-csv" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="downloadCsv">
+                  CSV
+                </button>
+              </div>
+            </div>
+
+            <div id="round-kpis" class="kpi-strip"></div>
+            <div id="round-output" class="output-area">
+              <div class="empty-state" data-i18n="roundEmpty">
+                Click Load Sample to solve exact L1-optimal controlled rounding and export publication-ready LaTeX.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- AI Skill / MCP Modal -->
+    <div id="skill-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="skill-modal-title">
+        <div class="modal-head">
+          <h3 id="skill-modal-title" data-i18n="modalTitle">Use LabLint inside Claude Code, Codex, Cursor &amp; MCP</h3>
+          <button id="btn-close-modal" class="btn btn-ghost btn-sm" type="button" aria-label="Close">✕</button>
+        </div>
+        <p class="muted" data-i18n="modalDesc">
+          Let your AI coding/research agent run deterministic local checks without arithmetic hallucinations or uploading confidential datasets to cloud models.
+        </p>
+
+        <div class="code-block-group">
+          <div class="code-block-head">
+            <div class="code-block-label" data-i18n="modalStep1">1. Install Executable Agent Skill (Claude Code / Codex / Cursor / Agents)</div>
+            <button class="btn btn-ghost btn-mini btn-copy-snippet" type="button" data-copy-target="snippet-skill" data-i18n="copyBtn">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="snippet-skill">npx lablint install-skill --target all</code></pre>
+        </div>
+
+        <div class="code-block-group">
+          <div class="code-block-head">
+            <div class="code-block-label" data-i18n="modalStep2">2. Connect Local MCP Server (7 Privacy-First Tools)</div>
+            <button class="btn btn-ghost btn-mini btn-copy-snippet" type="button" data-copy-target="snippet-mcp" data-i18n="copyBtn">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="snippet-mcp">{
+  "mcpServers": {
+    "lablint": {
+      "command": "npx",
+      "args": ["-y", "lablint", "mcp"]
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="code-block-group">
+          <div class="code-block-head">
+            <div class="code-block-label" data-i18n="modalStep3">3. Or Run Pre-Submission CLI Sweep Directly</div>
+            <button class="btn btn-ghost btn-mini btn-copy-snippet" type="button" data-copy-target="snippet-cli" data-i18n="copyBtn">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="snippet-cli">npx lablint preflight ./manuscript-folder --alpha 0.05 --k 5</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>
+        <span data-i18n="footerPrefix">LabLint · Open Source (Apache-2.0) by</span>
+        <a href="https://github.com/byhenryz" target="_blank" rel="noopener noreferrer">@byhenryz</a>
+        <span data-i18n="footerSuffix">· Pure TypeScript Deterministic Engines · 0 Uploads</span>
+      </span>
+    </footer>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
